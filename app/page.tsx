@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -93,6 +97,10 @@ const aiSuggestions: string[] = [
 ];
 
 export default function Home() {
+  const [selectedStage, setSelectedStage] = useState("図解作成");
+  const selectedStageStatus =
+    stages.find((s) => s.name === selectedStage)?.status ?? "todo";
+
   return (
     <div className="flex h-screen flex-col font-sans">
       <header className="bg-black px-6 py-3 text-white">
@@ -195,13 +203,14 @@ export default function Home() {
 
           <div className="mt-4 flex gap-2">
             {stages.map((stage) => {
-              const isActive = stage.status === "active";
+              const isSelected = stage.name === selectedStage;
               return (
                 <div
                   key={stage.name}
+                  onClick={() => setSelectedStage(stage.name)}
                   className={
-                    "flex min-w-0 flex-1 flex-col gap-2 rounded-lg border p-2 " +
-                    (isActive
+                    "flex min-w-0 flex-1 cursor-pointer flex-col gap-2 rounded-lg border p-2 " +
+                    (isSelected
                       ? "border-zinc-900 ring-1 ring-zinc-900 bg-zinc-50"
                       : "border-zinc-200")
                   }
@@ -245,46 +254,64 @@ export default function Home() {
 
           <div className="mt-4 flex items-baseline justify-between gap-2">
             <div>
-              <h3 className="text-sm font-semibold text-zinc-900">図解作成</h3>
+              <h3 className="text-sm font-semibold text-zinc-900">
+                {selectedStage}
+              </h3>
               <p className="text-xs text-zinc-500">神武天皇は実在したのか</p>
             </div>
-            <span className="text-xs text-zinc-500">1 / 3 完成</span>
+            {selectedStage === "図解作成" ? (
+              <span className="text-xs text-zinc-500">1 / 3 完成</span>
+            ) : null}
           </div>
 
-          <div className="mt-3 flex flex-col gap-2">
-            {diagrams.map((d) => (
-              <div
-                key={d.name}
-                className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200 p-2.5"
-              >
-                <span className="truncate text-sm text-zinc-900">{d.name}</span>
-                <Badge variant={badgeVariantByStatus[d.status]}>
-                  {diagramBadgeLabelByStatus[d.status]}
-                </Badge>
+          {selectedStage === "図解作成" ? (
+            <>
+              <div className="mt-3 flex flex-col gap-2">
+                {diagrams.map((d) => (
+                  <div
+                    key={d.name}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200 p-2.5"
+                  >
+                    <span className="truncate text-sm text-zinc-900">
+                      {d.name}
+                    </span>
+                    <Badge variant={badgeVariantByStatus[d.status]}>
+                      {diagramBadgeLabelByStatus[d.status]}
+                    </Badge>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
 
-          <hr className="my-4 border-zinc-200" />
+              <hr className="my-4 border-zinc-200" />
 
-          <h4 className="text-xs font-semibold text-zinc-900">⚡AI提案</h4>
-          <div className="mt-2 flex flex-col gap-2">
-            {aiSuggestions.map((text) => (
-              <div
-                key={text}
-                className="rounded-lg border border-zinc-200 bg-zinc-50 p-2.5"
-              >
-                <p className="text-xs leading-snug text-zinc-600">{text}</p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-2"
-                >
-                  採用
-                </Button>
+              <h4 className="text-xs font-semibold text-zinc-900">⚡AI提案</h4>
+              <div className="mt-2 flex flex-col gap-2">
+                {aiSuggestions.map((text) => (
+                  <div
+                    key={text}
+                    className="rounded-lg border border-zinc-200 bg-zinc-50 p-2.5"
+                  >
+                    <p className="text-xs leading-snug text-zinc-600">{text}</p>
+                    <Button variant="outline" size="sm" className="mt-2">
+                      採用
+                    </Button>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </>
+          ) : (
+            <div className="mt-3 flex flex-col gap-2 rounded-lg border border-zinc-200 p-2.5">
+              <Badge variant={badgeVariantByStatus[selectedStageStatus]}>
+                {diagramBadgeLabelByStatus[selectedStageStatus]}
+              </Badge>
+              <p className="text-xs text-zinc-600">
+                このステージの詳細はここに表示されます
+              </p>
+              <p className="text-[10px] leading-snug text-zinc-500">
+                （メモ）ここに「{selectedStage}」の作業メモが入ります
+              </p>
+            </div>
+          )}
         </section>
       </div>
     </div>
