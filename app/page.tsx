@@ -101,6 +101,12 @@ export default function Home() {
   const selectedStageStatus =
     stages.find((s) => s.name === selectedStage)?.status ?? "todo";
 
+  const [activeTab, setActiveTab] = useState("all");
+  const visibleArticles =
+    activeTab === "all"
+      ? articles
+      : articles.filter((a) => a.status === activeTab);
+
   return (
     <div className="flex h-screen flex-col font-sans">
       <header className="bg-black px-6 py-3 text-white">
@@ -152,7 +158,11 @@ export default function Home() {
             選んだシリーズ内の進捗一覧
           </p>
 
-          <Tabs defaultValue="all" className="mt-4">
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="mt-4"
+          >
             <TabsList>
               <TabsTrigger value="all">全て</TabsTrigger>
               <TabsTrigger value="idea">ネタ</TabsTrigger>
@@ -162,27 +172,31 @@ export default function Home() {
           </Tabs>
 
           <div className="mt-3 flex flex-col gap-2">
-            {articles.map((a) => (
-              <div
-                key={a.title}
-                className={
-                  "flex flex-col gap-1.5 rounded-lg border p-2.5 " +
-                  (a.selected
-                    ? "border-zinc-900 ring-1 ring-zinc-900 bg-zinc-50"
-                    : "border-zinc-200")
-                }
-              >
-                <span className="text-sm text-zinc-900">{a.title}</span>
-                <div className="flex items-center justify-between gap-2">
-                  <Badge variant={articleBadgeVariantByStatus[a.status]}>
-                    {articleBadgeLabelByStatus[a.status]}
-                  </Badge>
-                  <span className="text-xs text-zinc-500">
-                    👁 {a.pv.toLocaleString()}
-                  </span>
+            {visibleArticles.length === 0 ? (
+              <p className="text-xs text-zinc-400">該当する記事がありません</p>
+            ) : (
+              visibleArticles.map((a) => (
+                <div
+                  key={a.title}
+                  className={
+                    "flex flex-col gap-1.5 rounded-lg border p-2.5 " +
+                    (a.selected
+                      ? "border-zinc-900 ring-1 ring-zinc-900 bg-zinc-50"
+                      : "border-zinc-200")
+                  }
+                >
+                  <span className="text-sm text-zinc-900">{a.title}</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant={articleBadgeVariantByStatus[a.status]}>
+                      {articleBadgeLabelByStatus[a.status]}
+                    </Badge>
+                    <span className="text-xs text-zinc-500">
+                      👁 {a.pv.toLocaleString()}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </section>
 
