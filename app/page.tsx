@@ -37,6 +37,12 @@ const badgeLabelByStatus: Record<StageStatus, string> = {
   todo: "todo",
 };
 
+const series: { name: string; count: number; selected?: boolean }[] = [
+  { name: "建国の謎", count: 5, selected: true },
+  { name: "平安の雅", count: 3 },
+  { name: "戦国の風", count: 4 },
+];
+
 export default function Home() {
   return (
     <div className="flex h-screen flex-col font-sans">
@@ -55,6 +61,32 @@ export default function Home() {
           <p className="mt-1 text-xs text-zinc-500">
             記事を仕舞う棚（安定した分類軸）
           </p>
+
+          <Button variant="outline" size="sm" className="mt-4 w-full justify-start">
+            ＋新規シリーズ
+          </Button>
+
+          <div className="mt-3 flex flex-col gap-2">
+            {series.map((s) => (
+              <div
+                key={s.name}
+                className={
+                  "flex items-center justify-between gap-2 rounded-lg border p-2 " +
+                  (s.selected
+                    ? "border-zinc-900 ring-1 ring-zinc-900 bg-zinc-50"
+                    : "border-zinc-200")
+                }
+              >
+                <span className="truncate text-sm text-zinc-900">{s.name}</span>
+                <Badge variant="secondary">{s.count}</Badge>
+              </div>
+            ))}
+
+            <div className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-dashed border-zinc-300 bg-zinc-100 p-2 text-zinc-500">
+              <span className="truncate text-sm">🗂 未分類インボックス</span>
+              <Badge variant="secondary">2</Badge>
+            </div>
+          </div>
         </section>
 
         <section className="flex-[1.3] overflow-y-auto border-r border-zinc-200 p-4">
