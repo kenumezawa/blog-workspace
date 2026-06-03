@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type StageStatus = "done" | "active" | "todo";
 
@@ -41,6 +42,37 @@ const series: { name: string; count: number; selected?: boolean }[] = [
   { name: "建国の謎", count: 5, selected: true },
   { name: "平安の雅", count: 3 },
   { name: "戦国の風", count: 4 },
+];
+
+type ArticleStatus = "idea" | "draft" | "active" | "published";
+
+const articleBadgeVariantByStatus: Record<
+  ArticleStatus,
+  "secondary" | "default" | "outline"
+> = {
+  published: "secondary",
+  active: "default",
+  draft: "outline",
+  idea: "outline",
+};
+
+const articleBadgeLabelByStatus: Record<ArticleStatus, string> = {
+  published: "公開済",
+  active: "作業中",
+  draft: "下書き",
+  idea: "ネタ",
+};
+
+const articles: {
+  title: string;
+  status: ArticleStatus;
+  pv: number;
+  selected?: boolean;
+}[] = [
+  { title: "神武天皇は実在したのか", status: "active", pv: 1240, selected: true },
+  { title: "我輩は天孫降臨である", status: "published", pv: 3580 },
+  { title: "欠史八代という名の沈黙", status: "draft", pv: 0 },
+  { title: "出雲はなぜ国を譲ったか", status: "idea", pv: 0 },
 ];
 
 export default function Home() {
@@ -94,6 +126,39 @@ export default function Home() {
           <p className="mt-1 text-xs text-zinc-500">
             選んだシリーズ内の進捗一覧
           </p>
+
+          <Tabs defaultValue="all" className="mt-4">
+            <TabsList>
+              <TabsTrigger value="all">全て</TabsTrigger>
+              <TabsTrigger value="idea">ネタ</TabsTrigger>
+              <TabsTrigger value="active">作業中</TabsTrigger>
+              <TabsTrigger value="published">公開済</TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          <div className="mt-3 flex flex-col gap-2">
+            {articles.map((a) => (
+              <div
+                key={a.title}
+                className={
+                  "flex flex-col gap-1.5 rounded-lg border p-2.5 " +
+                  (a.selected
+                    ? "border-zinc-900 ring-1 ring-zinc-900 bg-zinc-50"
+                    : "border-zinc-200")
+                }
+              >
+                <span className="text-sm text-zinc-900">{a.title}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <Badge variant={articleBadgeVariantByStatus[a.status]}>
+                    {articleBadgeLabelByStatus[a.status]}
+                  </Badge>
+                  <span className="text-xs text-zinc-500">
+                    👁 {a.pv.toLocaleString()}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section className="flex-[1.6] overflow-y-auto border-r border-zinc-200 p-4">
