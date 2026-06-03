@@ -75,6 +75,23 @@ const articles: {
   { title: "出雲はなぜ国を譲ったか", status: "idea", pv: 0 },
 ];
 
+const diagramBadgeLabelByStatus: Record<StageStatus, string> = {
+  done: "完成",
+  active: "作成中",
+  todo: "未着手",
+};
+
+const diagrams: { name: string; status: StageStatus }[] = [
+  { name: "神武東征ルート図", status: "done" },
+  { name: "系譜と欠史八代の関係図", status: "active" },
+  { name: "神話と考古学の対応表", status: "todo" },
+];
+
+const aiSuggestions: string[] = [
+  "系譜図は縦型より横型のタイムラインの方が世代の流れが伝わります",
+  "考古学資料との対応は表より地図オーバーレイが効果的かもしれません",
+];
+
 export default function Home() {
   return (
     <div className="flex h-screen flex-col font-sans">
@@ -225,6 +242,49 @@ export default function Home() {
           <p className="mt-1 text-xs text-zinc-500">
             PANE 3 で選んだステージを 1段深く（動的）
           </p>
+
+          <div className="mt-4 flex items-baseline justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-semibold text-zinc-900">図解作成</h3>
+              <p className="text-xs text-zinc-500">神武天皇は実在したのか</p>
+            </div>
+            <span className="text-xs text-zinc-500">1 / 3 完成</span>
+          </div>
+
+          <div className="mt-3 flex flex-col gap-2">
+            {diagrams.map((d) => (
+              <div
+                key={d.name}
+                className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200 p-2.5"
+              >
+                <span className="truncate text-sm text-zinc-900">{d.name}</span>
+                <Badge variant={badgeVariantByStatus[d.status]}>
+                  {diagramBadgeLabelByStatus[d.status]}
+                </Badge>
+              </div>
+            ))}
+          </div>
+
+          <hr className="my-4 border-zinc-200" />
+
+          <h4 className="text-xs font-semibold text-zinc-900">⚡AI提案</h4>
+          <div className="mt-2 flex flex-col gap-2">
+            {aiSuggestions.map((text) => (
+              <div
+                key={text}
+                className="rounded-lg border border-zinc-200 bg-zinc-50 p-2.5"
+              >
+                <p className="text-xs leading-snug text-zinc-600">{text}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-2"
+                >
+                  採用
+                </Button>
+              </div>
+            ))}
+          </div>
         </section>
       </div>
     </div>
