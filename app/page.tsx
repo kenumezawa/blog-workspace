@@ -1,3 +1,42 @@
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+type StageStatus = "done" | "active" | "todo";
+
+const stages: {
+  name: string;
+  status: StageStatus;
+  note?: string;
+  subProgress?: string;
+}[] = [
+  { name: "ネタ", status: "done" },
+  { name: "構成案", status: "done" },
+  { name: "下書き", status: "done" },
+  {
+    name: "図解作成",
+    status: "active",
+    subProgress: "図解 1/3 完成",
+    note: "神話と考古学の整合を図でどう見せるか検討中",
+  },
+  { name: "公開", status: "todo" },
+  { name: "反響分析", status: "todo" },
+];
+
+const badgeVariantByStatus: Record<
+  StageStatus,
+  "secondary" | "default" | "outline"
+> = {
+  done: "secondary",
+  active: "default",
+  todo: "outline",
+};
+
+const badgeLabelByStatus: Record<StageStatus, string> = {
+  done: "done",
+  active: "active",
+  todo: "todo",
+};
+
 export default function Home() {
   return (
     <div className="flex h-screen flex-col font-sans">
@@ -32,6 +71,54 @@ export default function Home() {
           <p className="mt-1 text-xs text-zinc-500">
             今この記事はどこに、何が済んで何が残っているか
           </p>
+
+          <div className="mt-4">
+            <h3 className="text-sm font-semibold text-zinc-900">
+              神武天皇は実在したのか
+            </h3>
+            <p className="text-xs text-zinc-500">建国の謎 / 第2話</p>
+          </div>
+
+          <div className="mt-4 flex gap-2">
+            {stages.map((stage) => {
+              const isActive = stage.status === "active";
+              return (
+                <div
+                  key={stage.name}
+                  className={
+                    "flex min-w-0 flex-1 flex-col gap-2 rounded-lg border p-2 " +
+                    (isActive
+                      ? "border-zinc-900 ring-1 ring-zinc-900 bg-zinc-50"
+                      : "border-zinc-200")
+                  }
+                >
+                  <span className="truncate text-xs font-medium text-zinc-900">
+                    {stage.name}
+                  </span>
+
+                  <Badge variant={badgeVariantByStatus[stage.status]}>
+                    {badgeLabelByStatus[stage.status]}
+                  </Badge>
+
+                  {stage.subProgress ? (
+                    <span className="text-[10px] text-zinc-500">
+                      {stage.subProgress}
+                    </span>
+                  ) : null}
+
+                  {stage.note ? (
+                    <p className="text-[10px] leading-snug text-zinc-500">
+                      {stage.note}
+                    </p>
+                  ) : null}
+
+                  <Button variant="ghost" size="xs" className="mt-auto self-start">
+                    ⚡AI連携
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
         </section>
 
         <section className="flex-[1.3] overflow-y-auto p-4">
