@@ -50,22 +50,12 @@ const series: { name: string; count: number; selected?: boolean }[] = [
 
 type ArticleStatus = "idea" | "draft" | "active" | "published";
 
-const articleBadgeVariantByStatus: Record<
-  ArticleStatus,
-  "secondary" | "default" | "outline"
-> = {
-  published: "secondary",
-  active: "default",
-  draft: "outline",
-  idea: "outline",
-};
-
-const articleBadgeLabelByStatus: Record<ArticleStatus, string> = {
-  published: "公開済",
-  active: "作業中",
-  draft: "下書き",
-  idea: "ネタ",
-};
+const statusStyles = {
+  idea:      { label: "ネタ",   badge: "bg-amber-100 text-amber-700 border border-amber-200" },
+  draft:     { label: "下書き", badge: "bg-slate-100 text-slate-700 border border-slate-200" },
+  active:    { label: "作業中", badge: "bg-blue-100 text-blue-700 border border-blue-200" },
+  published: { label: "公開済", badge: "bg-emerald-100 text-emerald-700 border border-emerald-200" },
+} as const;
 
 const articles: {
   title: string;
@@ -187,8 +177,8 @@ export default function Home() {
                 >
                   <span className="text-sm text-zinc-900">{a.title}</span>
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant={articleBadgeVariantByStatus[a.status]}>
-                      {articleBadgeLabelByStatus[a.status]}
+                    <Badge className={statusStyles[a.status].badge}>
+                      {statusStyles[a.status].label}
                     </Badge>
                     <span className="text-xs text-zinc-500">
                       👁 {a.pv.toLocaleString()}
