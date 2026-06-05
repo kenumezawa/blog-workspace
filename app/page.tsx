@@ -86,6 +86,12 @@ const aiSuggestions: string[] = [
   "考古学資料との対応は表より地図オーバーレイが効果的かもしれません",
 ];
 
+function selectionClass(isSelected: boolean): string {
+  return isSelected
+    ? "ring-2 ring-blue-500 bg-blue-50"
+    : "ring-1 ring-slate-200";
+}
+
 export default function Home() {
   const [selectedStage, setSelectedStage] = useState("図解作成");
   const selectedStageStatus =
@@ -124,10 +130,8 @@ export default function Home() {
               <div
                 key={s.name}
                 className={
-                  "flex items-center justify-between gap-2 rounded-lg border p-2 " +
-                  (s.selected
-                    ? "border-zinc-900 ring-1 ring-zinc-900 bg-zinc-50"
-                    : "border-zinc-200")
+                  "flex items-center justify-between gap-2 rounded-lg p-2 " +
+                  selectionClass(s.selected ?? false)
                 }
               >
                 <span className="truncate text-sm text-zinc-900">{s.name}</span>
@@ -169,10 +173,8 @@ export default function Home() {
                 <div
                   key={a.title}
                   className={
-                    "flex flex-col gap-1.5 rounded-lg border p-2.5 " +
-                    (a.selected
-                      ? "border-zinc-900 ring-1 ring-zinc-900 bg-zinc-50"
-                      : "border-zinc-200")
+                    "flex flex-col gap-1.5 rounded-lg p-2.5 " +
+                    selectionClass(a.selected ?? false)
                   }
                 >
                   <span className="text-sm text-zinc-900">{a.title}</span>
@@ -213,10 +215,8 @@ export default function Home() {
                   key={stage.name}
                   onClick={() => setSelectedStage(stage.name)}
                   className={
-                    "flex min-w-0 flex-1 cursor-pointer flex-col gap-2 rounded-lg border p-2 " +
-                    (isSelected
-                      ? "border-zinc-900 ring-1 ring-zinc-900 bg-zinc-50"
-                      : "border-zinc-200")
+                    "flex min-w-0 flex-1 flex-col gap-2 rounded-lg p-2 cursor-pointer hover:bg-slate-50 " +
+                    selectionClass(isSelected)
                   }
                 >
                   <span className="truncate text-xs font-medium text-zinc-900">
