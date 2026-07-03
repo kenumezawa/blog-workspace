@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useOptimistic, useState, useTransition } from "react";
+import { Select as SelectPrimitive } from "radix-ui";
 
-import type { Article } from "@/lib/db";
+import type { Article, ArticleStatus } from "@/lib/db";
+import { updateArticleStatus } from "@/app/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SelectContent, SelectItem } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type StageStatus = "done" | "active" | "todo";
@@ -85,12 +88,29 @@ export function HomeClient({ articles }: { articles: Article[] }) {
     stages.find((s) => s.name === selectedStage)?.status ?? "todo";
 
   const [activeTab, setActiveTab] = useState("all");
+
+  const [optimisticArticles, setOptimisticStatus] = useOptimistic(
+    articles,
+    (current, update: { id: number; status: ArticleStatus }) =>
+      current.map((a) =>
+        a.id === update.id ? { ...a, status: update.status } : a
+      )
+  );
+  const [, startTransition] = useTransition();
+
+  const handleStatusChange = (id: number, status: ArticleStatus) => {
+    startTransition(async () => {
+      setOptimisticStatus({ id, status });
+      await updateArticleStatus(id, status);
+    });
+  };
+
   const visibleArticles =
     activeTab === "all"
-      ? articles
-      : articles.filter((a) => a.status === activeTab);
+      ? optimisticArticles
+      : optimisticArticles.filter((a) => a.status === activeTab);
 
-  const selectedArticleId = articles[0]?.id;
+  const selectedArticleId = optimisticArticles[0]?.id;
 
   return (
     <div className="flex h-screen flex-col font-sans">
@@ -168,9 +188,37 @@ export function HomeClient({ articles }: { articles: Article[] }) {
                 >
                   <span className="text-sm text-zinc-900">{a.title}</span>
                   <div className="flex items-center justify-between gap-2">
-                    <Badge className={statusStyles[a.status].badge}>
-                      {statusStyles[a.status].label}
-                    </Badge>
+                    <SelectPrimitive.Root
+                      value={a.status}
+                      onValueChange={(v) =>
+                        handleStatusChange(a.id, v as ArticleStatus)
+                      }
+                    >
+                      <SelectPrimitive.Trigger asChild aria-label="ステータスを変更">
+                        <button
+                          type="button"
+                          className="cursor-pointer appearance-none border-0 bg-transparent p-0 outline-none"
+                        >
+                          <Badge className={statusStyles[a.status].badge}>
+                            {statusStyles[a.status].label}
+                          </Badge>
+                        </button>
+                      </SelectPrimitive.Trigger>
+                      <SelectContent>
+                        <SelectItem value="idea">
+                          {statusStyles.idea.label}
+                        </SelectItem>
+                        <SelectItem value="draft">
+                          {statusStyles.draft.label}
+                        </SelectItem>
+                        <SelectItem value="active">
+                          {statusStyles.active.label}
+                        </SelectItem>
+                        <SelectItem value="published">
+                          {statusStyles.published.label}
+                        </SelectItem>
+                      </SelectContent>
+                    </SelectPrimitive.Root>
                     <span className="text-xs text-zinc-500">
                       👁 {a.pv.toLocaleString()}
                     </span>

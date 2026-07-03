@@ -9,7 +9,7 @@ export type Article = {
   pv: number;
 };
 
-const sql = neon(process.env.DATABASE_URL!);
+export const sql = neon(process.env.DATABASE_URL!);
 
 export async function getArticles(): Promise<Article[]> {
   const rows = await sql`
